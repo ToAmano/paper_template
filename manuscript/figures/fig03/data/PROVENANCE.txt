@@ -1,0 +1,5 @@
+made by fig03/make_data.sh on 2026-12-05 11:48
+extract_pyzfs.py: /Users/amano/works/research/Research-Spin/Research-SpinPhonon/tools/extract_pyzfs.py
+  sha256 0720bf1f44db0cdbb8e0c4d82bd0ce8047cc56f34e58f311f1f658a9b17d88b5
+  Research-SpinPhonon commit e6bf9085d7032821c94718917ec3f9c861aac8e8
+raw data: data/MANIFEST.tsv (checked by fetch_raw.sh)

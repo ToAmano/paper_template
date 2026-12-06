@@ -1,56 +1,69 @@
 %
-% 2023/11/1
+% 2026-12-06  fig03 の雛形：ZFS（divacancy hh、3C-SiC）のスーパーセルの大きさに対する収束、NC と PAW。
+%   データ：data/series_*.csv（bash make_data.sh が data/raw/ の pyzfs.out から作る。出どころは data/MANIFEST.tsv、版は data/PROVENANCE.txt）。
+%   (a) D（MHz）、(b) |E| = |Dx − Dy|/2（MHz、対数；pyzfs の E の表示は 0.01 MHz 丸めなので Dx, Dy から）。2x2x2（62 原子）は軸対称が崩れて D < 0・E = 459 MHz なので (a) の範囲の外（注記だけ）、(b) には入れる。
+%   コンパイル：tectonic zfs_supercell_convergence.tex
 %
-
 \documentclass[tikz]{standalone}
-% https://latexdraw.com/plot-a-function-and-data-in-latex/
+\usepackage{tikz,pgfplots,pgfplotstable}
+\usepackage{siunitx}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{every axis/.append style={label style={font=\large}, tick label style={font=\normalsize}, legend style={font=\small}}}
+\usepgfplotslibrary{colorbrewer}
+\usetikzlibrary{pgfplots.colorbrewer}
 
-\usepackage{tikz}
-\usepackage{pgfplots}
-\usepackage{physics}
+\pgfplotstableread[col sep=comma]{data/series_nc.csv}\nc
+% \pgfplotstableread[col sep=comma]{data/series_paw_ecut80.csv}\pawA
+\pgfplotstableread[col sep=comma]{data/series_paw_ecut100.csv}\pawB
+\pgfplotstableread[col sep=comma]{data/prev_dft.csv}\pawprev
+\pgfplotstableread[col sep=comma]{data/exp.csv}\exp
 
-\pgfplotsset{compat = newest}
-\pgfplotsset{every axis/.append style={
-                    label style={font=\Large},
-                    tick label style={font=\Large},
-                   }}
+
+
 \begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+    group style={group size=1 by 2, vertical sep=2.2cm},
+    width=7.5cm, height=6cm,
+    xmin=1.6, xmax=4.4,
+    xtick={2,3,4}, xticklabels={$2^3$\\62, $3^3$\\214, $4^3$\\510}, xticklabel style={align=center},
+    xlabel={supercell (conventional cells) / atoms},
+    % legend cell align=left,
+    legend style={
+        at={(0.5,1.02)}, anchor=south,   % 軸の上端の中央に置く
+        legend columns=2,                % 横に並べる
+        /tikz/every even column/.append style={column sep=0.5em},
+        font=\small,
+    }]
+% (a) D
+\nextgroupplot[
+    ylabel={$D$ (MHz)},
+    ymin=-2000, ymax=2000,
+    % legend pos=south west,
+    title={(a)}, title style={at={(0.0,1.0)}, anchor=south west, font=\large},
+]
+\addplot+[blue, mark=*, thick] table[x=n_cell, y=D_MHz]{\nc};
+\addlegendentry{NC}
+% \addplot+[red, mark=square*, only marks] table[x=n_cell, y=D_MHz]{\pawA};
+% \addlegendentry{PAW, $E_\mathrm{cut}=80$ Ry}
+\addplot+[red, mark=*, thick] table[x=n_cell, y=D_MHz]{\pawB};
+\addlegendentry{PAW}
+\addplot+[green, thick,mark=triangle] table[x=n_cell, y=D_MHz]{\pawprev};
+\addlegendentry{PAW~\cite{viglione2026FirstPrinciples}}
+\addplot[black, dashed, thick, domain=1.6:4.4, samples=2] {1336}; % 実験
+\addlegendentry{Exp.~\cite{christle2017Isolated}}
 
-\def\eps0{50000}
-\def\epsinf{0.2}
-\def\gamma{100}
-\def\freq0{500}
-
-
-    \begin{tikzpicture}
-     \tikzset{every node}=[font=\Large]
-        \begin{axis}[ 
-            xmin = 0, xmax = 2*\freq0,
-            % ymin = -0.003, ymax = 0.010,
-            ticks=none,
-	    xlabel=$\mathrm{Frequency}$,
-	    ylabel=$\varepsilon(\omega)$,
-            % grid = both,
-            minor tick num = 1,
-            major grid style = {lightgray},
-            minor grid style = {lightgray!25},
-            width = 8.6cm, %\textwidth,
-            % height = 0.75\textwidth,
-            legend cell align = {left},
-            legend pos = north east
-        ]
-	 
-	 % Real part
-	 \addplot[domain = 0:2*\freq0,samples=1000,thick,blue] {\epsinf+(\eps0-\epsinf)*(\freq0*\freq0-x*x)/((\freq0*\freq0-x*x)*(\freq0*\freq0-x*x)+\gamma*\gamma*x*x)};
-	 % Imaginary part
-	 \addplot[domain = 0:2*\freq0,samples=1000,thick,red] {\gamma*(\eps0-\epsinf)*x/((\freq0*\freq0-x*x)*(\freq0*\freq0-x*x)+\gamma*\gamma*x*x)};
-
-            \legend{
-	       $\Re\varepsilon(\omega)$,
-	       $\Im\varepsilon(\omega)$} 
-	    %,
-            %    Plot only with marks,
-            %    Plot with other type of marks}
-        \end{axis}
-    \end{tikzpicture}
+% \node[font=\scriptsize, align=left, anchor=west] at (axis cs:1.65,1580) {$2^3$: $D=-1703$ MHz,\\axis $34^\circ$ off [111]};
+% (b) |E|
+\nextgroupplot[
+    ylabel={$|E|$ (MHz)},
+    ymin=-100, ymax=700,
+    title={(b)}, title style={at={(0.0,1.0)}, anchor=south west, font=\large},
+]
+\addplot+[blue, mark=*, thick] table[x=n_cell, y expr={\thisrow{absE_MHz}}]{\nc};
+% \addplot+[red, mark=square*, only marks] table[x=n_cell, y expr={max(\thisrow{absE_MHz},1e-4)}]{\pawA};
+\addplot+[red, mark=*, thick] table[x=n_cell, y expr={\thisrow{absE_MHz}}]{\pawB};
+\end{groupplot}
+\end{tikzpicture}
 \end{document}

@@ -1,7 +1,8 @@
 % Time-stamp: <2025-02-28 00:02:06 amano>
 
 % main file
-\documentclass[luatex,twocolumn,showpacs,aps,prb,reprint,amsfonts,amsmath,amssymb,floatfix,groupedaddress, longbibliography]{revtex4-2} 
+% \documentclass[luatex,twocolumn,showpacs,aps,prb,reprint,amsfonts,amsmath,amssymb,floatfix,groupedaddress, longbibliography]{revtex4-2}
+\documentclass[sn-nature,iicol]{sn-jnl}
 % preamble 
 \input{docs/preamble.tex}
 
@@ -15,26 +16,94 @@
 \input{docs/abst.tex}
 
 \maketitle
-\input{docs/acronym.tex}
+% \input{docs/acronym.tex}
 
 % % intro
-\input{docs/intro.tex}
+% \input{docs/intro.tex} % Fig:1, 研究のフレームワーク
 
-% theory
-\input{docs/theory.tex}
-
+% =======================
 % result
-\input{docs/result1.tex}
-\input{docs/result2.tex}
+% =======================
+% Phonon calculation (without V2eff) 
+% \input{docs/result1.tex} % Fig:2 (cell size/linewisth, committee, temperature dependence with occupation )
+% Mode analysis (これを追加する)
+% MD calculation (higher order D/ D1,D2/ V2effの導入)
+% \input{docs/result2.tex}
 
-\input{docs/conclusion.tex}
+% \input{docs/conclusion.tex}
 
-\input{docs/acknowledgment.tex}
+% ==============================
+% theory/computational details
+% ==============================
+% Phonon T1 (摂動論)
+% \input{docs/theory.tex}
+% Dyson Equation
+% MD T1
+% U-statistics
 
-\input{docs/appendix.tex}
+% これを追加
+% \input{docs/computational_details.tex}
+
+% ==== SI(理論) =====
+% linewidth from MD
+% モードの解析
+% (可能なら)詳細な摂動論の導出
+% ===== SI(計算) ===== 
+\input{docs/si.tex}
+% TODO: DFTのZFSのセルサイズに対する収束とSpin-Orbital couplingの影響
+% MLIPモデルの収束
+% MLIPモデルのDOS/phonon band
+% MLIPモデルの非調和フォノン（Gamma点振動数）
+% MLIPモデルの非調和フォノン（熱伝導）
+% ML-ZFSモデルの収束
+% ML-ZFSモデルによるspin-歪みの結合
+% D, dD/dTの実験比較
+% MDのlinewidthのcell依存性
+% dysonの収束テスト (ふたつのカットオフ）
+% MDブロックの依存性
+
+% 全体として、SI に必要な柱はほぼそろっていると思います。そのうえで、3 点を提案します。
+% 1. 項目を「何を保証するか」でグループに分けて並べる。
+% 2. いくつか足す（特に ML-ZFS の微分（曲率）の精度 と 展開の次数・H_eff の確かめ）。
+% 3. 「D・dD/dT の実験比較」は本文に回すことを検討する。
+
+% 足すとよい項目（優先度順）
+
+% 1. ML-ZFS の微分の精度（DFT の対のスキャン）：T1 を決めるのは D の値ではなく、2 階微分 H です。いまの案の「ML-ZFS モデルの収束」は、たぶん値の RMSE の話だと思います。それとは別に、DFT の対のスキャン（2 回目・3 回目の DFT の対）で曲率を比べた結果を入れるべきです。査読で一番突かれるところです。
+% 2. 委員会による誤差の見積もりと、DFT による較正：U 統計量・レートの平均の比較（1.39）、z² の検定（ノイズの読みは棄却、較正の読みと整合）。本文で T1 に誤差を付けるなら、SI に根拠が要ります。
+% 3. MD の条件：エネルギーの保存（NVE のずれ）、温度、時間刻み 1 fs、NVT から NVE への手順、run の本数と長さ。これに「MD ブロックの依存性」（2 ns の Welch ブロック、1 ns との比較、ブートストラップの単位）をまとめると自然です。
+% 4. フォノン計算の数値の収束：Dyson の 2 つのカットオフ（rD・rH）に加えて、次の 3 つを入れます。
+%    - n（q の網）の収束：32 → 64 で 2 %。
+%    - 線幅の扱い：床の値、bin、局在モードの割り当て。
+%    - a = b の項の扱い。
+% 5. くりこみの数値の確かめ：
+%    - H_eff：スナップショットの数（22 個）、共通の原子の範囲（1070 原子、hybrid）。
+%    - V2_eff：ΔV の有限差分の刻み、dK の行の切り方。
+%    - 展開の次数（o1・q2・o2）と全体の D(t)の比較。これは本文の主張の支えなので、本文の図にして、細部を SI にする手もあります。
+% 6. セルの大きさから無限結晶への外挿：510 → 10646 原子と Dysonの比較。いまの案の「linewidth のセル依存性」と並べて、「セル → 無限結晶」の 1 節にするとまとまります。
+% 7. 量子と古典：MDは古典なので、量子の補正（占有数）をどこで入れたかと、その大きさ。
+
+% いまの案の各項目へのコメント
+
+% 項目: DFT の ZFS のセルサイズ収束と SOC
+% コメント: 良いです。SOC は「スピン–スピン項に対して何 %
+%   か」を一言で示せれば十分です。擬ポテンシャル（PAW）と汎関数（PBE）の選択の理由も添えると親切です
+% ────────────────────────────────────────
+% 項目: MLIP の収束
+% コメント: エネルギー・力の parity に加えて、ヘッセ行列（調和の振動数）と
+%   Φ3（線幅）の DFT との比較があると強いです
+% ────────────────────────────────────────
+% 項目: MLIP の DOS / phonon band
+% コメント: 良いです。実験の分散（中性子・Raman）とも重ねると、「MLIP
+%   が格子を再現している」と一目で言えます
+
+
+% \input{docs/acknowledgment.tex}
+
+% \input{docs/appendix.tex}
 
 % references
-\bibliographystyle{apsrev4-2}
+% \bibliographystyle{apsrev4-2}
 \bibliography{references/ref.bib}
 \end{document}
 
